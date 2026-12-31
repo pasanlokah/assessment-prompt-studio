@@ -1,0 +1,119 @@
+/* ==========================================================================
+   Theme Variables: Light/Dark Modes × 3 Teacher Palettes (teal / amber / forest)
+   ========================================================================== */
+
+:root {
+  --font-sans: 'Noto Sans TC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Noto Serif TC', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+/* Light Mode Base */
+[data-theme='light'] {
+  --bg: #f6f7f5;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f1f3ef;
+  --surface-3: #e7ebe4;
+  --text: #182026;
+  --text-muted: #52606d;
+  --text-faint: #7b8794;
+  --border: #d9e0d8;
+  --border-strong: #bac4b8;
+  --code-bg: #f4f6f3;
+  --danger: #b42318;
+  --danger-bg: #fef3f2;
+  --danger-border: #fecdca;
+  --success: #067647;
+  --success-bg: #ecfdf3;
+  --success-border: #abefc6;
+  --warn: #b54708;
+  --warn-bg: #fffaeb;
+  --warn-border: #fedf89;
+}
+
+/* Dark Mode Base */
+[data-theme='dark'] {
+  --bg: #0f1419;
+  --bg-elevated: #161d24;
+  --surface: #182028;
+  --surface-2: #1f2933;
+  --surface-3: #283440;
+  --text: #eef2f6;
+  --text-muted: #9aa5b1;
+  --text-faint: #7b8794;
+  --border: #2c3844;
+  --border-strong: #3e4c59;
+  --code-bg: #11171d;
+  --danger: #fda29b;
+  --danger-bg: rgba(180, 35, 24, 0.18);
+  --danger-border: rgba(249, 112, 102, 0.35);
+  --success: #6ce9a6;
+  --success-bg: rgba(6, 118, 71, 0.2);
+  --success-border: rgba(108, 233, 166, 0.35);
+  --warn: #fec84b;
+  --warn-bg: rgba(181, 71, 8, 0.2);
+  --warn-border: rgba(254, 200, 75, 0.35);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 12px 28px -6px rgba(0, 0, 0, 0.45);
+}
+
+/* Palette 1: 山海青黛 (Slate Teal) */
+[data-palette='teal'][data-theme='light'] {
+  --accent: #0f6b70;
+  --accent-hover: #0a5357;
+  --accent-contrast: #ffffff;
+  --accent-soft: #e6f4f4;
+  --accent-soft-border: #9fd3d5;
+  --hero-grad: linear-gradient(135deg, #edf7f7 0%, #f6f7f5 55%, #eef3f8 100%);
+}
+[data-palette='teal'][data-theme='dark'] {
+  --accent: #38b2ac;
+  --accent-hover: #4fd1c5;
+  --accent-contrast: #082022;
+  --accent-soft: rgba(56, 178, 172, 0.14);
+  --accent-soft-border: rgba(56, 178, 172, 0.4);
+  --hero-grad: linear-gradient(135deg, #112529 0%, #141c24 55%, #161d2b 100%);
+}
+
+/* Palette 2: 溫潤紙墨 (Warm Editorial Amber) */
+[data-palette='amber'][data-theme='light'] {
+  --accent: #9a4a12;
+  --accent-hover: #7c3a0d;
+  --accent-contrast: #ffffff;
+  --accent-soft: #fdf3ea;
+  --accent-soft-border: #ebc29f;
+  --hero-grad: linear-gradient(135deg, #fbf4ec 0%, #f7f5f1 60%, #f2eee7 100%);
+}
+[data-palette='amber'][data-theme='dark'] {
+  --accent: #e69a57;
+  --accent-hover: #f2af72;
+  --accent-contrast: #241305;
+  --accent-soft: rgba(230, 154, 87, 0.15);
+  --accent-soft-border: rgba(230, 154, 87, 0.4);
+  --hero-grad: linear-gradient(135deg, #241a13 0%, #17181c 60%, #1e1b18 100%);
+}
+
+/* Palette 3: 森林松綠 (Forest Sage) */
+[data-palette='forest'][data-theme='light'] {
+  --accent: #276749;
+  --accent-hover: #1e523a;
+  --accent-contrast: #ffffff;
+  --accent-soft: #eaf5ef;
+  --accent-soft-border: #a7d4bc;
+  --hero-grad: linear-gradient(135deg, #ebf4ee 0%, #f6f7f5 55%, #eff3ea 100%);
+}
+[data-palette='forest'][data-theme='dark'] {
+  --accent: #5bb98c;
+  --accent-hover: #76cca2;
+  --accent-contrast: #082015;
+  --accent-soft: rgba(91, 185, 140, 0.15);
+  --accent-soft-border: rgba(91, 185, 140, 0.4);
+  --hero-grad: linear-gradient(135deg, #11231b 0%, #141a18 60%, #161d17 100%);
+}
