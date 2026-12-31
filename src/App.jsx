@@ -5,7 +5,7 @@ import WorkspaceView from './components/WorkspaceView';
 import Footer from './components/Footer';
 import { EXAMPLE_PRESETS, INITIAL_EMPTY_STATE } from './data/promptTemplates';
 
-const STORAGE_STATE_KEY = 'idea_bank_studio_state_v1';
+const STORAGE_STATE_KEY = 'idea_bank_studio_state_v2';
 const STORAGE_THEME_KEY = 'idea_bank_studio_theme_v1';
 const STORAGE_PALETTE_KEY = 'idea_bank_studio_palette_v1';
 
@@ -39,7 +39,7 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
-    return EXAMPLE_PRESETS.social;
+    return INITIAL_EMPTY_STATE;
   });
 
   useEffect(() => {

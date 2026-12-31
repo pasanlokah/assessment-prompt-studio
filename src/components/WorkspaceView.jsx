@@ -121,7 +121,11 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
   const generated = useMemo(() => buildGenerationPrompt(state), [state]);
   const reviewPrompt = useMemo(() => buildReviewPrompt(state), [state]);
 
-  const activePromptText = promptStage === 'generate' ? generated.prompt : reviewPrompt;
+  const activePromptText = validation.valid
+    ? promptStage === 'generate'
+      ? generated.prompt
+      : reviewPrompt
+    : '';
 
   const handleCopy = async () => {
     try {
@@ -805,7 +809,7 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
                 <button
                   type="button"
                   className="btn-secondary btn-sm"
-                  disabled={!validation.valid && promptStage === 'generate'}
+                  disabled={!validation.valid}
                   onClick={handleDownloadTxt}
                 >
                   <Download size={14} />
@@ -814,7 +818,7 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
                 <button
                   type="button"
                   className="btn-primary btn-sm"
-                  disabled={!validation.valid && promptStage === 'generate'}
+                  disabled={!validation.valid}
                   onClick={handleCopy}
                 >
                   {copied ? <Check size={14} /> : <Copy size={14} />}
@@ -848,7 +852,7 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
 
             <div className="stats-bar">
               <span className="stat-chip">{activePromptText.length.toLocaleString()} 字元</span>
-              {promptStage === 'generate' && (
+              {promptStage === 'generate' && validation.valid && (
                 <>
                   <span className="stat-chip">生效規範約 {generated.ruleCount} 項</span>
                   <span className="stat-chip">
@@ -863,14 +867,14 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
                   borderColor: validation.valid ? 'var(--success-border)' : 'var(--warn-border)',
                 }}
               >
-                {validation.valid ? '設定完整可直接使用' : '請先補齊左側必填欄位'}
+                {validation.valid ? '設定完整可直接使用' : '已清空／等待填寫必填欄位'}
               </span>
             </div>
 
-            {!validation.valid && promptStage === 'generate' ? (
+            {!validation.valid ? (
               <div className="alert-box warn" style={{ marginBottom: 12 }}>
                 <AlertTriangle size={15} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
-                左側尚有 {validation.errors.length} 項必填設定未完成；下方為即時預覽草稿，補齊後即可啟用複製與下載。
+                目前指令區已清空。請先於左側選擇「試題設計模式」「情境靈感」與補齊 {validation.errors.length} 項必填設定（或點擊「載入完整範例」），完成後將即時產生完整 Prompt。
               </div>
             ) : null}
 
@@ -879,6 +883,7 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
               className="prompt-textarea"
               readOnly
               value={activePromptText}
+              placeholder="目前尚未產生指令。請先於左側完成必填設定，或點擊「載入完整範例」立即體驗。"
               aria-label="產生的完整 Prompt 內容"
             />
 
