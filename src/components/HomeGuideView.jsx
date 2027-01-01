@@ -16,8 +16,8 @@ export default function HomeGuideView({ onStartWorkspace, onLoadPresetAndGo }) {
               再讓 AI 寫出貼近孩子的素養評量。
             </h1>
             <p className="hero-lead">
-              專為國小各領域教師設計的「雙階段 Prompt 工作台」。透過 8 種全領域通用設計模式、12
-              項跨科情境靈感、12 種國小多元題型、認知防灌水紅線與「專業二次審題指令」，讓一份課本 PDF 變成貼近孩子閱讀程度、有脈絡、有鑑別度的定期評量。
+              專為國小各領域教師設計的「素養命題 Prompt 工作台」。透過 8 種全領域通用設計模式、12
+              項跨科情境靈感、12 種國小多元題型、認知防灌水紅線與內建式「自審把關規範」，讓一份課本 PDF 一次產出貼近孩子閱讀程度、有脈絡、有鑑別度的定期評量。
             </p>
             <div className="hero-actions">
               <button type="button" className="btn-primary" onClick={onStartWorkspace}>
@@ -32,8 +32,8 @@ export default function HomeGuideView({ onStartWorkspace, onLoadPresetAndGo }) {
 
           <div className="guide-card">
             <div className="guide-card-header">
-              <strong>雙階段國小命題協作流程</strong>
-              <span className="mini-tag">防偷懶最佳實踐</span>
+              <strong>一站式國小命題與自審流程</strong>
+              <span className="mini-tag">單次直出定稿</span>
             </div>
             <div className="workflow-mini-list">
               <div className="workflow-mini-item">
@@ -48,18 +48,18 @@ export default function HomeGuideView({ onStartWorkspace, onLoadPresetAndGo }) {
               <div className="workflow-mini-item">
                 <div className="step-badge">2</div>
                 <div>
-                  <strong>階段一：帶教材生成試卷初稿</strong>
+                  <strong>複製完整指令並上傳課本 PDF</strong>
                   <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-                    複製「階段一 Prompt」貼入 AI 對話框，並一併上傳國小課本 PDF，產出試卷、解析與雙向細目表。
+                    工作台已將迷思誘答、圖表防照抄、例題與雙底線檢核全部寫入指令，一鍵複製貼入 AI 即可。
                   </div>
                 </div>
               </div>
               <div className="workflow-mini-item">
                 <div className="step-badge">3</div>
                 <div>
-                  <strong>階段二：貼上國小審題把關 Prompt</strong>
+                  <strong>AI 自行審題修正後完整交付</strong>
                   <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-                    切至右側「階段二」分頁複製審題指令，專抓極端送分選項、照抄圖表、例題缺漏與灌水標籤。
+                    AI 會依內建的第十點自審流程完成極端選項剔除、認知校對與細節檢查，一次產出試卷與雙向細目表。
                   </div>
                 </div>
               </div>
@@ -91,10 +91,9 @@ export default function HomeGuideView({ onStartWorkspace, onLoadPresetAndGo }) {
             </div>
             <div className="info-card">
               <FileCheck2 size={24} style={{ color: 'var(--accent)' }} />
-              <h3>Step 3｜雙階段交付與審核</h3>
+              <h3>Step 3｜複製指令並附教材一次生成</h3>
               <p>
-                先貼入階段一 Prompt 連同課本 PDF 生成完整試卷；再用階段二「國小審題把關
-                Prompt」做獨立體檢，解決單輪長輸出常見的選項偷懶、漏例題與排版斷字問題。
+                直接複製右側完整命題指令貼入 AI，連同課本 PDF 一併送出；所有校內審題、防圖表照抄與去極端選項檢查均已在指令內自動執行，一次交付乾淨定稿。
               </p>
             </div>
           </div>

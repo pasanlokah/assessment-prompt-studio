@@ -353,80 +353,36 @@ export function buildGenerationPrompt(state) {
   lines.push('F. 施測後品質分析建議：說明如何檢核難度 P 值、鑑別度 D 值與誘答力；未施測前不編造任何統計數值。');
   lines.push('');
 
-  // 十、交付前自行審題
-  lines.push('十、交付前自行審題並修正');
-  lines.push('1. 每題符合教材範圍與目標，情境及圖表為作答所需且未洩漏結論。');
-  lines.push('2. 檢查所有干擾選項是否過於極端或荒謬，發現即重寫為合理迷思。');
-  lines.push('3. 題號、學生卷、答案表與細目表完全一致；總分恰為' + state.totalScore + '分；已選題型（' + selectedTypeNames.join('、') + '）皆實質命題且未超出一題型獨大比例；認知層次依實際思考需求誠實標記。');
-  lines.push('4. 檢查是否誤植錯字、表格文字是否過長被截斷、單選題是否均為「題號（　　）題幹」、正解選項代碼是否平均分配、否定詞是否加雙底線、配合／填充是否附例題、頁尾規格是否齊備。');
-  lines.push('最後附簡短「審題修正摘要」及「待教師確認事項」。不得宣稱AI已保證信度與效度。');
+  // 十、交付前自行審題並修正（內建國小專業審題把關，一次完成修正交付）
+  lines.push('十、交付前自行審題並修正（請務必先自行逐項檢查並修正後再輸出定稿）');
+  lines.push('1. 【資料與圖表查核】確認每題符合教材範圍與學習目標；情境、短文與圖表為作答所需，短文題組底下題目均可在短文找到線索，且圖表未將方位／結論文字直接印出供字面照抄。');
+  lines.push('2. 【抓出極端與送分干擾項】逐題檢查單選題與配合題的錯誤選項：若出現反諷、道德說教、絕對詞（全部、永遠、完全、任何、十倍暴利、炸毀等）或與時代／類別差距過大能秒刪者，當場重寫為對應國小學生真實迷思的合理誘答。');
+  lines.push('3. 【認知層次與配題均衡校對】誠實依實際解題歷程檢查認知層次標籤（短文字面查找歸回記憶或理解，不灌水）；確認題號、學生卷、答案表與細目表完全一致；總分恰為' + state.totalScore + '分；已選題型（' + selectedTypeNames.join('、') + '）皆實質命題且未超出一題型獨大比例。');
+  const selfCheckDetails = [];
+  if (selectedTypeNames.includes('是非題')) {
+    selfCheckDetails.push('是非題不超過 35 字且無前半對後半錯複合句');
+  }
+  if (hasMatchingOrCloze) {
+    selfCheckDetails.push('配合／選詞／填圖題已設同類別多餘項並附 1 題「（例題，不計分）」');
+  }
+  if (hasConstructed) {
+    selfCheckDetails.push('非選擇題皆附明確評分規準與部分給分條件，兩難立場雙方皆合理');
+  }
+  if (state.enhancers.balancedOptionKeys) {
+    selfCheckDetails.push('單選／是非正解選項代碼平均分配且無連 3 題同碼');
+  }
+  if (state.enhancers.negativeDoubleUnderline) {
+    selfCheckDetails.push('否定詞（不正確、錯誤、沒有、不包含等）已標註雙底線提醒');
+  }
+  if (state.enhancers.phoneticAndProperNoun) {
+    selfCheckDetails.push('國字注音與破音字讀音正確、所有人物姓名皆加私名號');
+  }
+  lines.push(
+    `4. 【排版、題型細節與錯字除錯】逐字核對角色姓名一致性、表格文字是否過長截斷、單選題是否均為「題號（　　）題幹」、頁尾規格是否齊備${
+      selfCheckDetails.length > 0 ? '，並逐項複查：' + selfCheckDetails.join('；') : ''
+    }。`
+  );
+  lines.push('5. 最後請附簡短「審題自我修正摘要（說明修正了哪些潛在問題）」及「待教師確認事項」。不得宣稱 AI 已保證信度與效度。');
 
   return { prompt: lines.join('\n'), ruleCount };
-}
-
-export function buildReviewPrompt(state) {
-  const gradeText = state.grade.trim() || '指定年級';
-  const subjectText = state.subject.trim() || '指定領域';
-  const selectedTypeNames = normalizeQuestionTypes(state.questionTypes);
-
-  const typeSpecificChecks = [];
-  if (selectedTypeNames.includes('是非題')) {
-    typeSpecificChecks.push('   - 是非題：檢查是否超過 35 字或「前半對、後半錯」複合句，且 ○／✕ 正解分布是否均衡。');
-  }
-  if (selectedTypeNames.includes('配合題／連連看') || selectedTypeNames.includes('選詞填充／克漏字')) {
-    typeSpecificChecks.push('   - 配合／選詞題：檢查選項是否屬同類別並設多餘項，且是否已附上 1 題「（例題，不計分）」作答示範。');
-  }
-  if (selectedTypeNames.includes('排序／時序重組題') || selectedTypeNames.includes('填圖／圖表填空題')) {
-    typeSpecificChecks.push('   - 排序／填圖題：檢查排序與填圖線索是否唯一明確、圖表未自行洩漏結論字眼。');
-  }
-  if (selectedTypeNames.includes('複選／多選題') || selectedTypeNames.includes('勾選題')) {
-    typeSpecificChecks.push('   - 複選／勾選題：檢查是否明寫計分與漏選／錯選扣分規則，且各選項獨立無語意矛盾。');
-  }
-  if (
-    selectedTypeNames.includes('簡答／思辨解釋題') ||
-    selectedTypeNames.includes('計算與列式說明題') ||
-    selectedTypeNames.includes('繪圖／作圖標示題') ||
-    selectedTypeNames.includes('實作／任務設計題')
-  ) {
-    typeSpecificChecks.push('   - 非選／計算／作圖／實作題：檢查是否附清晰評分規準與部分給分條件，兩難情境雙方立場皆須合理。');
-  }
-  if (typeSpecificChecks.length === 0) {
-    typeSpecificChecks.push('   - 各題題幹不可冗長或含雙重否定，若有請精簡為清晰句型。');
-  }
-  if (state.enhancers?.balancedOptionKeys) {
-    typeSpecificChecks.push('   - 正解機率分布：檢查單選題與是非題正解代碼是否大致平均，若連 3 題以上同答案請微調選項順序。');
-  }
-  if (state.enhancers?.negativeDoubleUnderline) {
-    typeSpecificChecks.push('   - 否定詞檢核：檢查題幹中的「不正確、錯誤、沒有、不包含」等否定字眼是否已標註雙底線提醒。');
-  }
-  if (state.enhancers?.phoneticAndProperNoun) {
-    typeSpecificChecks.push('   - 注音與私名號：逐字檢查多音字／破音字注音是否正確，以及所有人物姓名是否皆加上私名號。');
-  }
-
-  return [
-    `請暫時跳脫出題者身分，專職擔任「台灣國小教育階段的${gradeText}${subjectText}校內審題暨素養評量專業委員」。`,
-    '我將貼上剛剛 AI 生成的國小試卷初稿（或我自行編輯後的版本），請你忽略原本的認知層次百分比目標限制，針對整份試卷進行嚴格把關，找出「表面看起來很完整，但實際給國小學生施測時會失真、送分、超齡閱讀負荷或違反校內檢核規則」的問題，並直接給出修訂版本。',
-    '',
-    '請逐題檢查以下 6 項重點：',
-    '1. 【抓出極端與送分干擾項（最高優先）】',
-    '   逐題檢查單選題與配合題的錯誤選項：凡是出現反諷、道德說教、絕對詞（全部、永遠、完全、任何、十倍暴利、炸毀、改建煉鋼廠、倒垃圾進海裡）、或與題幹時代／類別差距過大而能秒刪的選項，一律標記並重寫為「表面看似合理、對應學生真實迷思或錯置因果」的誘答選項。',
-    '',
-    '2. 【檢查圖表與短文是否『照抄洩題』或『名實不符』】',
-    '   - 檢查表格與示意圖：是否把題幹的方位、地名或關鍵結論直接寫在表頭或圖例上，導致學生不理解概念就能做字面配對？若有，請修改圖表呈現方式（例如隱藏方位／改用代號或純特徵數據）。',
-    '   - 檢查閱讀短文題組：短文底下的題目是否真的都出現在短文裡，還是有些選項突然跳回短文沒提過的課本人物／概念？若有，請補強短文或清楚標示作答依據。',
-    '',
-    '3. 【認知層次『防灌水』誠實校對】',
-    '   重新檢視每一題實際解題歷程：凡答案可以直接在短文或表格字面上找到者，一律誠實降回「記憶」或「理解」；僅對需要跨線索推理、數值換算或條件改變推演者保留「應用／分析」；「評鑑」只留給具備兩難權衡與準則理由的題目。列出需要校正標籤的題號（不強求湊成 0% 誤差）。',
-    '',
-    `4. 【多元題型專項體檢（已選題型：${selectedTypeNames.join('、')}）】`,
-    ...typeSpecificChecks,
-    '',
-    '5. 【排版與細節除錯】',
-    `   逐字核對：角色姓名是否前後一致（無誤植錯字）、表格欄位文字是否過長或有斷字漏字、單選題是否均為「題號（　　）題幹」、總分是否精確等於 ${state.totalScore} 分、頁尾翻頁提示是否正確。`,
-    '',
-    '6. 【輸出格式要求】',
-    '   請先列出「一、國小專業審題修正對照表（題號／原問題類型／修正前／修正後／修正理由）」，再輸出「二、修訂後可直接貼入 Word 的乾淨試卷與更新後雙向細目表」。',
-    '',
-    '（請在下方貼上第一輪生成的試卷內容後送出）',
-  ].join('\n');
 }

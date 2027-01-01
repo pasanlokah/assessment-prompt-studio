@@ -29,7 +29,6 @@ import {
 } from '../data/promptTemplates';
 import {
   buildGenerationPrompt,
-  buildReviewPrompt,
   computeFeasibleAllocation,
   validateState,
 } from '../utils/promptBuilder';
@@ -49,7 +48,6 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
   const [modeFilter, setModeFilter] = useState('all');
   const [qtCategoryFilter, setQtCategoryFilter] = useState('all');
   const [openGroups, setOpenGroups] = useState({ g1: true, g2: true, g3: false });
-  const [promptStage, setPromptStage] = useState('generate');
   const [copied, setCopied] = useState(false);
 
   const toggleGroup = (key) => {
@@ -148,13 +146,7 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
   );
 
   const generated = useMemo(() => buildGenerationPrompt(state), [state]);
-  const reviewPrompt = useMemo(() => buildReviewPrompt(state), [state]);
-
-  const activePromptText = validation.valid
-    ? promptStage === 'generate'
-      ? generated.prompt
-      : reviewPrompt
-    : '';
+  const activePromptText = validation.valid ? generated.prompt : '';
 
   const handleCopy = async () => {
     try {
@@ -174,8 +166,7 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
   };
 
   const handleDownloadTxt = () => {
-    const stageLabel = promptStage === 'generate' ? '階段一_試題生成Prompt' : '階段二_國小審題Prompt';
-    const fileTitle = `${state.grade || '評量'}_${state.subject || '領域'}_${stageLabel}.txt`;
+    const fileTitle = `${state.grade || '評量'}_${state.subject || '領域'}_素養命題Prompt.txt`;
     const blob = new Blob([activePromptText], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -197,17 +188,17 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
             國小素養試題 Prompt 工作台
           </h1>
           <p className="hero-lead" style={{ marginBottom: 0 }}>
-            專為國小各領域教師打造：選擇設計模式與思考任務，填寫教材規格後，即可產生「試題生成」與「國小專業審題」雙階段指令。
+            專為國小各領域教師打造：選擇設計模式與思考任務，填寫教材、多元題型與校內檢核規格後，即可產生內建自審把關的完整命題指令。
           </p>
           <div className="workspace-steps-bar">
             <span className="ws-step-pill">
               <strong>1 · 選模式與靈感</strong> 決定故事架構與思考動作
             </span>
             <span className="ws-step-pill">
-              <strong>2 · 填寫評量設定</strong> 教材、題型、配分與防呆規則
+              <strong>2 · 填寫評量設定</strong> 教材、題型、配分與校內檢核規則
             </span>
             <span className="ws-step-pill">
-              <strong>3 · 雙階段帶入 AI</strong> 先生成初稿，再貼審題指令體檢
+              <strong>3 · 貼入 AI 一次生成</strong> 附上課本 PDF，直接完成命題與自審把關
             </span>
           </div>
         </div>
@@ -898,13 +889,13 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
             )}
           </div>
 
-          {/* 右欄：雙階段 Prompt 輸出區 */}
+          {/* 右欄：完整命題指令輸出區 */}
           <div className="panel-card sticky-output">
             <div className="panel-header">
               <div>
                 <h2 className="panel-title">你的完整命題指令</h2>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                  支援階段一生成初稿 → 階段二國小專業二次審題
+                  已將國小專業審題與校內檢核規則整合於本指令中，一次產出定稿
                 </div>
               </div>
               <div className="toolbar-row">
@@ -929,32 +920,9 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
               </div>
             </div>
 
-            <div className="stage-tabs" role="tablist" aria-label="雙階段 Prompt 切換">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={promptStage === 'generate'}
-                className={`stage-tab ${promptStage === 'generate' ? 'active' : ''}`}
-                onClick={() => setPromptStage('generate')}
-              >
-                <div className="stage-tab-title">階段一｜生成試卷 Prompt</div>
-                <div className="stage-tab-sub">貼上 AI 並附上課本 PDF，產出全卷</div>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={promptStage === 'review'}
-                className={`stage-tab ${promptStage === 'review' ? 'active' : ''}`}
-                onClick={() => setPromptStage('review')}
-              >
-                <div className="stage-tab-title">階段二｜國小審題把關 Prompt</div>
-                <div className="stage-tab-sub">專抓極端誘答、圖表照抄與校內檢核細節</div>
-              </button>
-            </div>
-
             <div className="stats-bar">
               <span className="stat-chip">{activePromptText.length.toLocaleString()} 字元</span>
-              {promptStage === 'generate' && validation.valid && (
+              {validation.valid && (
                 <>
                   <span className="stat-chip">生效規範約 {generated.ruleCount} 項</span>
                   <span className="stat-chip">
@@ -1001,9 +969,7 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
               }}
             >
               <strong>下一步提示：</strong>
-              {promptStage === 'generate'
-                ? '複製上方指令並貼進 AI 對話框，記得「同時上傳課本 PDF（及參考格式）」。初稿出來後，建議切換到「階段二｜國小審題把關 Prompt」再跑一次檢查！'
-                : '將第一輪 AI 生成的試卷全文貼在下方，一起送出給 AI，即可完成去極端選項、防圖表照抄、多元題型檢核與認知標籤校對。'}
+              複製上方指令並貼進 AI 對話框，記得「同時上傳課本 PDF（及學校參考格式）」。指令第十點已內建去極端選項、圖表防照抄、多元題型與校內檢核自審，AI 將於交付前完成自我修訂並提供完整試卷與雙向細目表。
             </div>
           </div>
         </div>

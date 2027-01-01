@@ -1,6 +1,6 @@
 # 素養評量 Prompt Studio｜國小教師跨領域命題與審題工作台
 
-基於十二年國教國小領域課綱精神與現場定期評量審題檢核實務設計的標準前端專案（React + Vite），協助國小教師編譯高品質「試題生成 Prompt」與「國小專業二次審題 Prompt」。
+基於十二年國教國小領域課綱精神與現場定期評量審題檢核實務設計的標準前端專案（React + Vite），協助國小教師編譯內建專業自審把關的完整「素養命題 Prompt」。
 
 ## 本機開發與建置
 
@@ -21,6 +21,6 @@ npm run preview  # 預覽建置結果
 ## 專案結構
 
 - `src/data/promptTemplates.js`：8 種試題設計模式、12 種情境靈感、12 種國小多元題型、國小校內檢核加強模組與多領域範例
-- `src/utils/promptBuilder.js`：階段一生成 Prompt 編譯器、階段二審題修訂 Prompt 編譯器、可行配分試算與驗證
+- `src/utils/promptBuilder.js`：含內建國小審題自檢規範之完整命題 Prompt 編譯器、可行配分試算與驗證
 - `src/components/`：`Header.jsx`、`HomeGuideView.jsx`、`WorkspaceView.jsx`、`Footer.jsx`
 - `src/styles/themes.css`：深淺色模式 × 3 種色系主題（山海青黛 / 溫潤紙墨 / 森林松綠）
