@@ -1,7 +1,7 @@
 export const SITE_CONFIG = {
   brandTitle: '素養評量 Prompt Studio',
-  brandSubtitle: '給現場教師的跨領域命題與審題工作台',
-  footerOrg: '十二年國教素養評量工作坊 · 跨領域命題提案庫（支援靜態部署）',
+  brandSubtitle: '給國小教師的跨領域命題與審題工作台',
+  footerOrg: '十二年國教國小素養評量工作坊 · 國小各領域命題提案庫（支援靜態部署）',
 };
 
 export const DESIGN_MODES = [
@@ -139,7 +139,7 @@ export const CONTEXT_IDEAS = [
   {
     id: 'chart-decoding',
     name: '圖表與數據解讀',
-    tag: '會考核心',
+    tag: '素養核心',
     summary: '從表格、地圖或統計圖中找出趨勢、差異或異常線索',
     promptText:
       '圖表與數據解讀：以讀懂表格、統計圖、地圖或示意圖中的線索串聯題組，讓學生從圖表裡比較大小、找出趨勢或對應條件後作答。圖表須真正承載解題線索，不可只當裝飾，也不可將題幹結論文字直接印在圖表上讓學生照抄。',
@@ -264,7 +264,7 @@ export const QUESTION_TYPES = [
     id: 'multi-choice',
     name: '複選／多選題',
     category: '客觀辨析',
-    desc: '代號複選（如選出所有正確項目），測驗多條件綜合判別，適合中高年級與國中。',
+    desc: '代號複選（如選出所有正確項目），測驗多條件綜合判別，適合國小中高年級進階評量。',
     promptRule:
       '【複選／多選題規範】題幹明確說明「選出幾個或所有符合條件的代號」與給分方式（全對才給分或每選項計分）；各選項彼此獨立、不重疊或互相暗示，正確答案至少包含 2 項。',
   },
@@ -373,39 +373,40 @@ export const QUESTION_TYPE_BUNDLES = [
   },
   {
     id: 'chinese-mixed',
-    label: '國語文閱讀混合卷',
+    label: '國小國語文混合卷',
     desc: '單選＋勾選＋配合＋選詞／改錯填充＋排序＋文本思辨簡答',
     types: ['單選題', '勾選題', '配合題／連連看', '選詞填充／克漏字', '排序／時序重組題', '簡答／思辨解釋題'],
     mixStrategy: 'balanced',
   },
   {
     id: 'english-comm',
-    label: '英語溝通情境卷',
+    label: '國小英語情境卷',
     desc: '是非（可配聽力）＋單選＋問答配合＋克漏字＋句子重組＋短訊任務',
     types: ['是非題', '單選題', '配合題／連連看', '選詞填充／克漏字', '排序／時序重組題', '實作／任務設計題'],
     mixStrategy: 'balanced',
   },
   {
-    id: 'jhs-cap',
-    label: '國中會考混合強化卷',
-    desc: '長題組單選為主＋複選＋時序／計算或雙文本思辨非選（70–85% 客觀題）',
-    types: ['單選題', '複選／多選題', '排序／時序重組題', '計算與列式說明題', '簡答／思辨解釋題'],
-    mixStrategy: 'choice-heavy',
+    id: 'elem-lower-life',
+    label: '國小低年級／生活友善卷',
+    desc: '是非＋單選＋勾選＋連連看＋填圖（專為 1–2 年級／生活課程設計，含注音與私名號）',
+    types: ['是非題', '單選題', '勾選題', '配合題／連連看', '填圖／圖表填空題'],
+    mixStrategy: 'balanced',
+    enablePhonetic: true,
   },
 ];
 
 export const QUESTION_MIX_STRATEGIES = [
   {
     id: 'balanced',
-    label: '多元題型均衡分配（推薦 · 防單選題獨大）',
+    label: '多元題型均衡分配（國小段考推薦 · 防單選題獨大）',
     promptRule:
       '【題型均衡分配原則】須將總分實際分配至所有已選取的題型中（建議每種已選題型至少占總分 10%～15% 或獨立成站／大題），當已選取 3 種以上題型時，單選題合計配分不得超過總分的 55%，嚴禁只出大量單選題而將其他已選題型草率縮水為 1～2 題。',
   },
   {
     id: 'choice-heavy',
-    label: '選擇題組為主・輔以非選／進階題（國中段考／會考模擬）',
+    label: '選擇題組為主・輔以非選說理（國小高年級閱讀素養進階）',
     promptRule:
-      '【會考式混合配比原則】以情境單題與跨資料單選題組為主體（約占總分 70%～85%），並將剩餘 15%～30% 保留給已勾選的非選擇題、複選題、計算說理或簡答思辨題組。',
+      '【閱讀題組與說理配比原則】以生活情境單題與跨資料單選題組為主體（約占總分 65%～80%），並將剩餘 20%～35% 保留給已勾選的非選擇題、複選題、計算說理或簡答思辨題組。',
   },
   {
     id: 'flexible',
@@ -631,6 +632,50 @@ export const EXAMPLE_PRESETS = {
       balancedOptionKeys: true,
       negativeDoubleUnderline: true,
       phoneticAndProperNoun: false,
+    },
+  },
+  life: {
+    label: '二年級生活／低年級友善（含注音與私名號範例）',
+    designMode: 'scenario-quest',
+    selectedIdeas: ['life-problem', 'compare-choice', 'classify-induce'],
+    schoolName: '宜蘭縣金岳國小',
+    academicYear: '115學年度',
+    examName: '第一學期期末定期評量',
+    grade: '二年級',
+    subject: '生活課程',
+    publisher: '康軒版',
+    scope: '第三、四主題（校園植物觀察、社區安全與生活好習慣）',
+    taughtContent: '以上傳低年級生活課本活動與圖片為準；字數精簡並全數加注音與人物私名號。',
+    durationMinutes: 40,
+    totalScore: 100,
+    stationCount: 4,
+    scoringRule: '2or3',
+    customScoringRule: '',
+    questionTypes: ['是非題', '單選題', '勾選題', '配合題／連連看', '填圖／圖表填空題'],
+    questionMixStrategy: 'balanced',
+    overallContext:
+      '由小雅、阿明與校園探索小隊一起進行「校園安全與自然小偵探」闖關任務，從觀察圖卡分類、連連看配對到生活情境勾選判斷，完成 4 關挑戰。',
+    studentNeeds:
+      '低年級閱讀句長嚴控短句，全卷內文與選項皆加註正確國字注音（核對破音字），並為人物姓名「小雅」「阿明」加上私名號。',
+    cognitive: { remember: 20, understand: 35, apply: 25, analyze: 15, evaluate: 5 },
+    allowCognitiveFlex: true,
+    layoutMode: 'single',
+    paperSize: 'A4',
+    orientation: 'portrait',
+    bodyFontSize: '16',
+    titleFontSize: '20',
+    printColor: 'bw',
+    fontFamily: '字嗨注音標楷或教育部標準楷書（含完整注音）',
+    headerFields: '班級、座號、姓名、得分區',
+    enhancers: {
+      noExtremeDistractors: true,
+      antiChartLeak: true,
+      includeNumericChart: false,
+      includeWhatIf: false,
+      matchingExampleAndPool: true,
+      balancedOptionKeys: true,
+      negativeDoubleUnderline: true,
+      phoneticAndProperNoun: true,
     },
   },
 };

@@ -101,6 +101,14 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
       ...prev,
       questionTypes: [...bundle.types],
       questionMixStrategy: bundle.mixStrategy,
+      ...(bundle.enablePhonetic !== undefined
+        ? {
+            enhancers: {
+              ...prev.enhancers,
+              phoneticAndProperNoun: bundle.enablePhonetic,
+            },
+          }
+        : {}),
     }));
   };
 
@@ -166,7 +174,7 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
   };
 
   const handleDownloadTxt = () => {
-    const stageLabel = promptStage === 'generate' ? '階段一_試題生成Prompt' : '階段二_會考級審題Prompt';
+    const stageLabel = promptStage === 'generate' ? '階段一_試題生成Prompt' : '階段二_國小審題Prompt';
     const fileTitle = `${state.grade || '評量'}_${state.subject || '領域'}_${stageLabel}.txt`;
     const blob = new Blob([activePromptText], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -183,13 +191,13 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
         <div className="container">
           <div className="eyebrow">
             <Sparkles size={14} />
-            TEACHER&apos;S PROMPT STUDIO
+            ELEMENTARY TEACHER&apos;S PROMPT STUDIO
           </div>
           <h1 className="hero-title" style={{ fontSize: 'clamp(1.55rem, 2.5vw, 2.1rem)', marginBottom: 8 }}>
-            素養試題 Prompt 工作台
+            國小素養試題 Prompt 工作台
           </h1>
           <p className="hero-lead" style={{ marginBottom: 0 }}>
-            選擇通用設計模式與思考任務，填寫教材規格後，即可產生「試題生成」與「會考級審題」雙階段指令。
+            專為國小各領域教師打造：選擇設計模式與思考任務，填寫教材規格後，即可產生「試題生成」與「國小專業審題」雙階段指令。
           </p>
           <div className="workspace-steps-bar">
             <span className="ws-step-pill">
@@ -406,18 +414,17 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
                         onChange={(e) => updateField('grade', e.target.value)}
                       />
                       <datalist id="grade-list">
+                        <option value="一年級" />
+                        <option value="二年級" />
                         <option value="三年級" />
                         <option value="四年級" />
                         <option value="五年級" />
                         <option value="六年級" />
-                        <option value="七年級" />
-                        <option value="八年級" />
-                        <option value="九年級" />
                       </datalist>
                     </div>
                     <div className="field">
                       <label htmlFor="subject">
-                        領域／科目 <span className="req">*</span>
+                        國小領域／科目 <span className="req">*</span>
                       </label>
                       <input
                         id="subject"
@@ -428,12 +435,15 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
                         onChange={(e) => updateField('subject', e.target.value)}
                       />
                       <datalist id="subject-list">
-                        <option value="社會領域" />
                         <option value="國語文" />
                         <option value="英語文" />
-                        <option value="自然科學" />
                         <option value="數學" />
+                        <option value="社會領域" />
+                        <option value="自然科學" />
+                        <option value="生活課程" />
+                        <option value="本土語文" />
                         <option value="綜合活動" />
+                        <option value="健康與體育" />
                       </datalist>
                     </div>
                   </div>
@@ -483,7 +493,7 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
             <div className="accordion-group">
               <button type="button" className="accordion-trigger" onClick={() => toggleGroup('g2')}>
                 <span>
-                  群組 2：命題、題型與防呆規則 <span className="sub">配分、情境與會考級把關</span>
+                  群組 2：命題、題型與防呆規則 <span className="sub">配分、多元題型與校內檢核把關</span>
                 </span>
                 {openGroups.g2 ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
               </button>
@@ -685,7 +695,7 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
                   </div>
 
                   <div className="field">
-                    <label>會考級與 108 課綱素養加強模組（建議保持勾選）</label>
+                    <label>國小素養與校內試題檢核加強模組（建議保持勾選）</label>
                     <div className="enhancer-list">
                       {QUALITY_ENHANCERS.map((enh) => (
                         <label key={enh.id} className="enhancer-item">
@@ -894,7 +904,7 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
               <div>
                 <h2 className="panel-title">你的完整命題指令</h2>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                  支援階段一生成初稿 → 階段二會考級二次審題
+                  支援階段一生成初稿 → 階段二國小專業二次審題
                 </div>
               </div>
               <div className="toolbar-row">
@@ -937,8 +947,8 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
                 className={`stage-tab ${promptStage === 'review' ? 'active' : ''}`}
                 onClick={() => setPromptStage('review')}
               >
-                <div className="stage-tab-title">階段二｜會考級審題 Prompt</div>
-                <div className="stage-tab-sub">專抓極端誘答、圖表照抄與錯字</div>
+                <div className="stage-tab-title">階段二｜國小審題把關 Prompt</div>
+                <div className="stage-tab-sub">專抓極端誘答、圖表照抄與校內檢核細節</div>
               </button>
             </div>
 
@@ -992,8 +1002,8 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
             >
               <strong>下一步提示：</strong>
               {promptStage === 'generate'
-                ? '複製上方指令並貼進 AI 對話框，記得「同時上傳課本 PDF（及參考格式）」。初稿出來後，建議切換到「階段二｜會考級審題 Prompt」再跑一次檢查！'
-                : '將第一輪 AI 生成的試卷全文貼在下方，一起送出給 AI，即可完成去極端選項、防圖表照抄與認知標籤校對。'}
+                ? '複製上方指令並貼進 AI 對話框，記得「同時上傳課本 PDF（及參考格式）」。初稿出來後，建議切換到「階段二｜國小審題把關 Prompt」再跑一次檢查！'
+                : '將第一輪 AI 生成的試卷全文貼在下方，一起送出給 AI，即可完成去極端選項、防圖表照抄、多元題型檢核與認知標籤校對。'}
             </div>
           </div>
         </div>
