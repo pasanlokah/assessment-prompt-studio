@@ -22,7 +22,10 @@ import {
   DESIGN_MODES,
   EXAMPLE_PRESETS,
   QUALITY_ENHANCERS,
+  QUESTION_MIX_STRATEGIES,
   QUESTION_TYPES,
+  QUESTION_TYPE_BUNDLES,
+  normalizeQuestionTypes,
 } from '../data/promptTemplates';
 import {
   buildGenerationPrompt,
@@ -44,6 +47,7 @@ const ICON_MAP = {
 
 export default function WorkspaceView({ state, setState, onReset, onLoadPreset }) {
   const [modeFilter, setModeFilter] = useState('all');
+  const [qtCategoryFilter, setQtCategoryFilter] = useState('all');
   const [openGroups, setOpenGroups] = useState({ g1: true, g2: true, g3: false });
   const [promptStage, setPromptStage] = useState('generate');
   const [copied, setCopied] = useState(false);
@@ -81,17 +85,34 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
     });
   };
 
-  const toggleQuestionType = (qt) => {
+  const toggleQuestionType = (qtName) => {
     setState((prev) => {
-      const exists = prev.questionTypes.includes(qt);
+      const current = normalizeQuestionTypes(prev.questionTypes);
+      const exists = current.includes(qtName);
       return {
         ...prev,
-        questionTypes: exists
-          ? prev.questionTypes.filter((x) => x !== qt)
-          : [...prev.questionTypes, qt],
+        questionTypes: exists ? current.filter((x) => x !== qtName) : [...current, qtName],
       };
     });
   };
+
+  const applyQuestionBundle = (bundle) => {
+    setState((prev) => ({
+      ...prev,
+      questionTypes: [...bundle.types],
+      questionMixStrategy: bundle.mixStrategy,
+    }));
+  };
+
+  const normalizedSelectedTypes = useMemo(
+    () => normalizeQuestionTypes(state.questionTypes),
+    [state.questionTypes]
+  );
+
+  const filteredQuestionTypes = useMemo(() => {
+    if (qtCategoryFilter === 'all') return QUESTION_TYPES;
+    return QUESTION_TYPES.filter((qt) => qt.category === qtCategoryFilter);
+  }, [qtCategoryFilter]);
 
   const toggleEnhancer = (id) => {
     setState((prev) => ({
@@ -549,25 +570,96 @@ export default function WorkspaceView({ state, setState, onReset, onLoadPreset }
                   )}
 
                   <div className="field">
-                    <label>
-                      題型（至少選一項） <span className="req">*</span>
-                    </label>
-                    <div className="checkbox-pills">
-                      {QUESTION_TYPES.map((qt) => {
-                        const checked = state.questionTypes.includes(qt);
+                    <div className="qt-header-row">
+                      <label>
+                        題型配置（共 {QUESTION_TYPES.length} 種 · 已選 {normalizedSelectedTypes.length} 項）
+                        <span className="req">*</span>
+                      </label>
+                      <div className="filter-pills" role="group" aria-label="篩選題型分類">
+                        {[
+                          ['all', `全部 (${QUESTION_TYPES.length})`],
+                          ['客觀辨析', '客觀辨析'],
+                          ['對應填空', '對應填空'],
+                          ['圖表實作', '圖表實作'],
+                          ['推理表達', '推理表達'],
+                        ].map(([catKey, catLabel]) => (
+                          <button
+                            key={catKey}
+                            type="button"
+                            className={`filter-pill ${qtCategoryFilter === catKey ? 'active' : ''}`}
+                            onClick={() => setQtCategoryFilter(catKey)}
+                          >
+                            {catLabel}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="bundle-bar">
+                      <span className="bundle-label">一鍵領域組合包：</span>
+                      <div className="bundle-pills">
+                        {QUESTION_TYPE_BUNDLES.map((bundle) => {
+                          const isSameSet =
+                            bundle.types.length === normalizedSelectedTypes.length &&
+                            bundle.types.every((t) => normalizedSelectedTypes.includes(t));
+                          return (
+                            <button
+                              key={bundle.id}
+                              type="button"
+                              title={bundle.desc}
+                              className={`bundle-pill ${isSameSet ? 'active' : ''}`}
+                              onClick={() => applyQuestionBundle(bundle)}
+                            >
+                              {bundle.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="qt-grid">
+                      {filteredQuestionTypes.map((qt) => {
+                        const checked = normalizedSelectedTypes.includes(qt.name);
                         return (
-                          <label key={qt} className={`check-pill ${checked ? 'checked' : ''}`}>
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleQuestionType(qt)}
-                              style={{ accentColor: 'var(--accent)' }}
-                            />
-                            <span>{qt}</span>
+                          <label key={qt.id} className={`qt-card ${checked ? 'checked' : ''}`}>
+                            <div className="qt-card-top">
+                              <span className="qt-card-name">
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => toggleQuestionType(qt.name)}
+                                  style={{ accentColor: 'var(--accent)' }}
+                                />
+                                <span>{qt.name}</span>
+                              </span>
+                              <span className="mini-tag">{qt.category}</span>
+                            </div>
+                            <div className="qt-card-desc">{qt.desc}</div>
                           </label>
                         );
                       })}
                     </div>
+
+                    {normalizedSelectedTypes.length === 1 && (
+                      <div className="alert-box warn" style={{ marginTop: 6 }}>
+                        提示：目前僅選取 1 種題型（{normalizedSelectedTypes[0]}）。若為國小定期評量，校內審題通常建議搭配 <strong>2～4 種以上多元題型</strong>（如配合、填圖或簡答思辨）。
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="field">
+                    <label htmlFor="questionMixStrategy">題型配比保護（防止單選題佔比過高）</label>
+                    <select
+                      id="questionMixStrategy"
+                      value={state.questionMixStrategy || 'balanced'}
+                      onChange={(e) => updateField('questionMixStrategy', e.target.value)}
+                    >
+                      {QUESTION_MIX_STRATEGIES.map((st) => (
+                        <option key={st.id} value={st.id}>
+                          {st.label}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
                   <div className="field">

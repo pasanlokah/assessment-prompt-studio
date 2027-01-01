@@ -211,9 +211,209 @@ export const QUALITY_ENHANCERS = [
     desc: '設計假設某條件改變後推測連鎖結果的試題（對應社會 1c-Ⅲ-2 或自然變因控制）',
     defaultOn: true,
   },
+  {
+    id: 'matchingExampleAndPool',
+    label: '配合／選詞題附「例題示範（不計分）」＋多餘誘答',
+    desc: '依校內審題檢核規範，要求配合題、連連看與克漏字提供 1 題示範作答範例，並註明多餘選項不重複使用',
+    defaultOn: true,
+  },
+  {
+    id: 'balancedOptionKeys',
+    label: '正解選項／是非機率平均分配',
+    desc: '要求單選選項代碼（如 (1)~(4) 或 A~D）與是非（○／✕）分布均勻，嚴禁連續 3 題出現相同正解代碼',
+    defaultOn: true,
+  },
+  {
+    id: 'negativeDoubleUnderline',
+    label: '否定提問詞標註「雙底線」防呆',
+    desc: '凡題幹出現「不正確、錯誤、沒有、不包含、不是」等否定詞，一律要求標註雙底線提醒學生讀題',
+    defaultOn: true,
+  },
+  {
+    id: 'phoneticAndProperNoun',
+    label: '低中年級／無障礙規格：國字注音與人名私名號',
+    desc: '適合國小 1–3 年級或學習扶助，要求標註完整注音／字嗨注音標楷規範、破音字核對，以及人物姓名加私名號',
+    defaultOn: false,
+  },
 ];
 
-export const QUESTION_TYPES = ['是非題', '勾選題', '單選題', '配合題', '簡答題', '實作題'];
+export const LEGACY_QUESTION_TYPE_MAP = {
+  配合題: '配合題／連連看',
+  簡答題: '簡答／思辨解釋題',
+  實作題: '實作／任務設計題',
+};
+
+export const QUESTION_TYPES = [
+  {
+    id: 'true-false',
+    name: '是非題',
+    category: '客觀辨析',
+    desc: '單一判斷核心（限 35 字內），澄清學生常見迷思，避免複合陷阱句。',
+    promptRule:
+      '【是非題規範】每題限 35 字以內且僅包含單一判斷核心；固定採「（　）1. 敘述…」格式；禁止「前半句對、後半句錯」的複合敘述、雙重否定與模稜兩可之詞，且 ○／✕ 答案分配須大致均衡。',
+  },
+  {
+    id: 'single-choice',
+    name: '單選題',
+    category: '客觀辨析',
+    desc: '含情境單題與閱讀題組，4 選 1 並採表面合理的迷思級誘答。',
+    promptRule:
+      '【單選題規範】固定 4 個選項且唯一最適解；若採題組式設計，須確保各小題彼此獨立、不因前題答錯而連帶失分。',
+  },
+  {
+    id: 'multi-choice',
+    name: '複選／多選題',
+    category: '客觀辨析',
+    desc: '代號複選（如選出所有正確項目），測驗多條件綜合判別，適合中高年級與國中。',
+    promptRule:
+      '【複選／多選題規範】題幹明確說明「選出幾個或所有符合條件的代號」與給分方式（全對才給分或每選項計分）；各選項彼此獨立、不重疊或互相暗示，正確答案至少包含 2 項。',
+  },
+  {
+    id: 'checkbox-select',
+    name: '勾選題',
+    category: '客觀辨析',
+    desc: '於方框 □ 中勾選符合情境條件的項目，常用於自然分類、行為檢核與語文判別。',
+    promptRule:
+      '【勾選題規範】提供明確的「□」勾選格與情境判斷準則；每題至少包含 2 個應勾選項目，並於題幹註明計分與漏選／多選扣分方式。',
+  },
+  {
+    id: 'matching',
+    name: '配合題／連連看',
+    category: '對應填空',
+    desc: '概念、史料、地圖代號或問答配對，強制同類別並設多餘選項＋例題示範。',
+    promptRule:
+      '【配合題／連連看規範】明示選項代號是否可重複使用，並至少多設 1～2 個合理干擾項；所有選項必須屬於「同一時代或同一類別」；高年級建議採填代號作答，中低年級可採連連看或填代號，每個計分項目均須標示配分。',
+  },
+  {
+    id: 'cloze-fill',
+    name: '選詞填充／克漏字',
+    category: '對應填空',
+    desc: '依語境或科學／社會概念線索填入正確字詞、英文文法或專有名詞（含字音字形）。',
+    promptRule:
+      '【選詞填充／克漏字規範】於短文、對話或條件句中設明確作答編號空格；若提供參考詞庫須設 1～2 個多餘詞並明確限制詞性／類別；不提供詞庫的國語字音字形、英語拼字或名詞填空，須確保答案唯一且符合已教範圍，無同義多解爭議。',
+  },
+  {
+    id: 'ordering',
+    name: '排序／時序重組題',
+    category: '對應填空',
+    desc: '依歷史演變、實驗步驟、因果脈絡或英文句子文法排出正確先後順序。',
+    promptRule:
+      '【排序／時序重組題規範】清楚標明排序依據（如「從早到晚」「從第一步到最後一步」或「依正確語序重組」），提供 3～5 個代號或語詞片段，並確認步驟或年代先後具有教材與邏輯上唯一的順序。',
+  },
+  {
+    id: 'diagram-fill',
+    name: '填圖／圖表填空題',
+    category: '圖表實作',
+    desc: '於地圖、地形／器官／實驗裝置圖或統計表空格中填入正確代號、方位或名詞。',
+    promptRule:
+      '【填圖／圖表填空題規範】必須搭配清楚編號（如甲乙丙丁或 ①②③）之示意圖、地圖或表格，要求學生比對特徵線索後填入代號或名稱；嚴禁圖表自身已印出提示結論詞。若無直接生圖能力，須完整提供可繪製／排版之圖表結構規格。',
+  },
+  {
+    id: 'drawing-label',
+    name: '繪圖／作圖標示題',
+    category: '圖表實作',
+    desc: '繪製角度、折線／長條圖、光線路徑、力平衡箭頭，或於地圖與年表上畫出路線標示。',
+    promptRule:
+      '【繪圖／作圖標示題規範】提供明確作圖底框、方格、座標軸或簡化輪廓圖，清楚列出學生必須畫出的元素（如數值高度、箭頭方向、路線起訖點、圖例說明），並在教師卷附上清晰評分檢核點（每項正確要素給幾分）。',
+  },
+  {
+    id: 'calculation-proof',
+    name: '計算與列式說明題',
+    category: '推理表達',
+    desc: '結合生活情境數據進行四則／比例運算，要求寫出完整算式、單位與解題推論。',
+    promptRule:
+      '【計算與列式說明題規範】數據必須符合年級運算進度與真實生活合理性，明確要求學生「寫出算式／計算過程、答案與單位」，並在教師解析表標明步驟分段給分標準（如列式正確得部分分、答錯單位酌扣等）。',
+  },
+  {
+    id: 'short-reasoning',
+    name: '簡答／思辨解釋題',
+    category: '推理表達',
+    desc: '閱讀文本或兩難情境後寫出立場與 1～2 個資料證據，或解釋實驗／生活現象原因。',
+    promptRule:
+      '【簡答／思辨解釋題規範】題幹須明確限定作答要件（如「先勾選支持做法，再寫出 1 個資料中的理由」或「限 20～50 字內寫出實驗原因」），預留適當書寫行距；雙方立場皆須具備合理性，且教師卷須列齊「可觀察採分要件、滿分／部分給分範例與可接受替代答案」。',
+  },
+  {
+    id: 'performance-task',
+    name: '實作／任務設計題',
+    category: '推理表達',
+    desc: '設計實驗修正方案、海報摘要、英語對話／Email 回覆或生活企劃書寫作任務。',
+    promptRule:
+      '【實作／任務設計題規範】設計紙筆可作答之微實作任務（如修正有漏洞的實驗設計、補寫英文信件回覆 2～3 句、整理雙文本摘要表），清楚列明完成任務的三項檢查基準與對應分項評分規準（Rubric）。',
+  },
+];
+
+export function normalizeQuestionTypes(list) {
+  if (!Array.isArray(list)) return ['單選題', '配合題／連連看'];
+  const mapped = list.map((qt) => LEGACY_QUESTION_TYPE_MAP[qt] || qt);
+  const validSet = new Set(QUESTION_TYPES.map((item) => item.name));
+  return [...new Set(mapped)].filter((qt) => validSet.has(qt));
+}
+
+export const QUESTION_TYPE_BUNDLES = [
+  {
+    id: 'elem-social',
+    label: '國小社會多元卷',
+    desc: '是非＋單選＋配合＋填圖＋思辨簡答（符合校內多元題型檢核）',
+    types: ['是非題', '單選題', '配合題／連連看', '填圖／圖表填空題', '簡答／思辨解釋題'],
+    mixStrategy: 'balanced',
+  },
+  {
+    id: 'elem-science',
+    label: '國小自然探究卷',
+    desc: '是非＋單選＋勾選＋填圖＋作圖標示＋變因解釋簡答',
+    types: ['是非題', '單選題', '勾選題', '填圖／圖表填空題', '繪圖／作圖標示題', '簡答／思辨解釋題'],
+    mixStrategy: 'balanced',
+  },
+  {
+    id: 'elem-math',
+    label: '國小數學素養卷',
+    desc: '是非＋單選＋填充＋計算列式說明＋角度／統計圖作圖',
+    types: ['是非題', '單選題', '選詞填充／克漏字', '計算與列式說明題', '繪圖／作圖標示題'],
+    mixStrategy: 'balanced',
+  },
+  {
+    id: 'chinese-mixed',
+    label: '國語文閱讀混合卷',
+    desc: '單選＋勾選＋配合＋選詞／改錯填充＋排序＋文本思辨簡答',
+    types: ['單選題', '勾選題', '配合題／連連看', '選詞填充／克漏字', '排序／時序重組題', '簡答／思辨解釋題'],
+    mixStrategy: 'balanced',
+  },
+  {
+    id: 'english-comm',
+    label: '英語溝通情境卷',
+    desc: '是非（可配聽力）＋單選＋問答配合＋克漏字＋句子重組＋短訊任務',
+    types: ['是非題', '單選題', '配合題／連連看', '選詞填充／克漏字', '排序／時序重組題', '實作／任務設計題'],
+    mixStrategy: 'balanced',
+  },
+  {
+    id: 'jhs-cap',
+    label: '國中會考混合強化卷',
+    desc: '長題組單選為主＋複選＋時序／計算或雙文本思辨非選（70–85% 客觀題）',
+    types: ['單選題', '複選／多選題', '排序／時序重組題', '計算與列式說明題', '簡答／思辨解釋題'],
+    mixStrategy: 'choice-heavy',
+  },
+];
+
+export const QUESTION_MIX_STRATEGIES = [
+  {
+    id: 'balanced',
+    label: '多元題型均衡分配（推薦 · 防單選題獨大）',
+    promptRule:
+      '【題型均衡分配原則】須將總分實際分配至所有已選取的題型中（建議每種已選題型至少占總分 10%～15% 或獨立成站／大題），當已選取 3 種以上題型時，單選題合計配分不得超過總分的 55%，嚴禁只出大量單選題而將其他已選題型草率縮水為 1～2 題。',
+  },
+  {
+    id: 'choice-heavy',
+    label: '選擇題組為主・輔以非選／進階題（國中段考／會考模擬）',
+    promptRule:
+      '【會考式混合配比原則】以情境單題與跨資料單選題組為主體（約占總分 70%～85%），並將剩餘 15%～30% 保留給已勾選的非選擇題、複選題、計算說理或簡答思辨題組。',
+  },
+  {
+    id: 'flexible',
+    label: '依本次教材特性彈性配比',
+    promptRule:
+      '【彈性配比原則】依本次上傳教材內容與學科特性彈性調配各已選題型之題數與占比，惟仍須確保每種已勾選題型皆有實質命題呈現。',
+  },
+];
 
 export const EXAMPLE_PRESETS = {
   social: {
@@ -233,7 +433,8 @@ export const EXAMPLE_PRESETS = {
     stationCount: 6,
     scoringRule: '2or3',
     customScoringRule: '',
-    questionTypes: ['是非題', '單選題', '配合題', '簡答題'],
+    questionTypes: ['是非題', '單選題', '配合題／連連看', '填圖／圖表填空題', '簡答／思辨解釋題'],
+    questionMixStrategy: 'balanced',
     overallContext:
       '由五年級調查小隊籌備「土地與歷史的對話」校慶特展，透過古地圖界線、進出口數值比較表、地形剖面與山坡地兩難短文，完成 6 站策展任務。',
     studentNeeds:
@@ -253,6 +454,10 @@ export const EXAMPLE_PRESETS = {
       antiChartLeak: true,
       includeNumericChart: true,
       includeWhatIf: true,
+      matchingExampleAndPool: true,
+      balancedOptionKeys: true,
+      negativeDoubleUnderline: true,
+      phoneticAndProperNoun: false,
     },
   },
   science: {
@@ -272,7 +477,8 @@ export const EXAMPLE_PRESETS = {
     stationCount: 5,
     scoringRule: '2or3',
     customScoringRule: '',
-    questionTypes: ['單選題', '勾選題', '配合題', '簡答題'],
+    questionTypes: ['是非題', '單選題', '勾選題', '填圖／圖表填空題', '繪圖／作圖標示題', '簡答／思辨解釋題'],
+    questionMixStrategy: 'balanced',
     overallContext:
       '小隊成立「生活實驗室迷思偵探社」，比對同學流傳的錯誤實驗筆記與真實溫度／酸鹼測試數據表，抓出控制變因錯誤並修正結論。',
     studentNeeds:
@@ -292,6 +498,10 @@ export const EXAMPLE_PRESETS = {
       antiChartLeak: true,
       includeNumericChart: true,
       includeWhatIf: true,
+      matchingExampleAndPool: true,
+      balancedOptionKeys: true,
+      negativeDoubleUnderline: true,
+      phoneticAndProperNoun: false,
     },
   },
   chinese: {
@@ -311,9 +521,10 @@ export const EXAMPLE_PRESETS = {
     stationCount: 5,
     scoringRule: '2or3',
     customScoringRule: '',
-    questionTypes: ['單選題', '配合題', '簡答題'],
+    questionTypes: ['單選題', '勾選題', '配合題／連連看', '選詞填充／克漏字', '排序／時序重組題', '簡答／思辨解釋題'],
+    questionMixStrategy: 'balanced',
     overallContext:
-      '班上正在編寫校刊專題，請學生協助比對兩位作者的書信與說明短文，梳理事件因果、區辨事實與觀點，並完成讀後表達。',
+      '班上正在編寫校刊專題，請學生協助比對兩位作者的書信與說明短文，梳理事件因果、區辨事實與觀點，並完成選詞應用與讀後表達。',
     studentNeeds: '閱讀短文控制字數並加段落標號；不考艱澀修辭術語背誦，著重文意推論與語境適宜性。',
     cognitive: { remember: 15, understand: 30, apply: 25, analyze: 20, evaluate: 10 },
     allowCognitiveFlex: true,
@@ -330,6 +541,96 @@ export const EXAMPLE_PRESETS = {
       antiChartLeak: true,
       includeNumericChart: false,
       includeWhatIf: true,
+      matchingExampleAndPool: true,
+      balancedOptionKeys: true,
+      negativeDoubleUnderline: true,
+      phoneticAndProperNoun: false,
+    },
+  },
+  math: {
+    label: '五年級數學（生活運算與圖表素養範例）',
+    designMode: 'project-designer',
+    selectedIdeas: ['life-problem', 'compare-choice', 'chart-decoding'],
+    schoolName: '宜蘭縣凱旋國小',
+    academicYear: '115學年度',
+    examName: '第一學期期末定期評量',
+    grade: '五年級',
+    subject: '數學',
+    publisher: '康軒版',
+    scope: '校慶園遊會預算、面積計算與折線圖應用',
+    taughtContent: '以上傳課本單元進度為準；運算數據須符合五年級整數與小數／分數範圍。',
+    durationMinutes: 40,
+    totalScore: 100,
+    stationCount: 5,
+    scoringRule: 'custom',
+    customScoringRule: '選擇／是非／填充每格 2 分，作圖題每題 4 分，計算與列式說明題每題 4～5 分',
+    questionTypes: ['是非題', '單選題', '選詞填充／克漏字', '繪圖／作圖標示題', '計算與列式說明題'],
+    questionMixStrategy: 'balanced',
+    overallContext:
+      '全班企劃「班級校慶園遊會攤位」，透過攤位面積規劃、成本折扣比較表、進帳折線圖作圖與結餘分配計算，解決真實生活問題。',
+    studentNeeds: '數學應用題須清楚標示「算式、答案與單位」作答區；作圖題提供方格底圖或量角基準線。',
+    cognitive: { remember: 10, understand: 20, apply: 35, analyze: 25, evaluate: 10 },
+    allowCognitiveFlex: true,
+    layoutMode: 'single',
+    paperSize: 'A4',
+    orientation: 'portrait',
+    bodyFontSize: '14',
+    titleFontSize: '18',
+    printColor: 'bw',
+    fontFamily: '易讀的繁體中文字體',
+    headerFields: '班級、座號、姓名、分數級距、得分區',
+    enhancers: {
+      noExtremeDistractors: true,
+      antiChartLeak: true,
+      includeNumericChart: true,
+      includeWhatIf: true,
+      matchingExampleAndPool: true,
+      balancedOptionKeys: true,
+      negativeDoubleUnderline: true,
+      phoneticAndProperNoun: false,
+    },
+  },
+  english: {
+    label: '六年級英語（生活溝通與閱讀任務範例）',
+    designMode: 'scenario-quest',
+    selectedIdeas: ['life-problem', 'role-dialogue', 'chart-decoding'],
+    schoolName: '宜蘭縣凱旋國小',
+    academicYear: '115學年度',
+    examName: '第一學期期末定期評量',
+    grade: '六年級',
+    subject: '英語文',
+    publisher: '何嘉仁／翰林版',
+    scope: 'Unit 3–4（旅遊規劃、時刻表與生活對話）',
+    taughtContent: '單字與句型嚴格限用上傳教材字彙表；閱讀短文使用六年級可理解之高頻詞彙。',
+    durationMinutes: 40,
+    totalScore: 100,
+    stationCount: 5,
+    scoringRule: '2or3',
+    customScoringRule: '',
+    questionTypes: ['是非題', '單選題', '配合題／連連看', '選詞填充／克漏字', '排序／時序重組題', '實作／任務設計題'],
+    questionMixStrategy: 'balanced',
+    overallContext:
+      '接待來校參訪的國際學伴，從核對海報時刻表、機場問路對話配對、短文填空到重組句型與撰寫 2 句迎賓訊息，完成跨文化接待任務。',
+    studentNeeds: '若需搭配課堂聽力測驗，請於「聽力站」同步附上教師口播稿（朗讀腳本）與辨識圖文提示；詞彙嚴控課內範圍。',
+    cognitive: { remember: 15, understand: 30, apply: 30, analyze: 15, evaluate: 10 },
+    allowCognitiveFlex: true,
+    layoutMode: 'single',
+    paperSize: 'A4',
+    orientation: 'portrait',
+    bodyFontSize: '14',
+    titleFontSize: '18',
+    printColor: 'bw',
+    fontFamily: '易讀的英文與繁體中文字體（如 Arial + 正黑體）',
+    headerFields: '班級、座號、姓名、分數級距、得分區',
+    enhancers: {
+      noExtremeDistractors: true,
+      antiChartLeak: true,
+      includeNumericChart: true,
+      includeWhatIf: false,
+      matchingExampleAndPool: true,
+      balancedOptionKeys: true,
+      negativeDoubleUnderline: true,
+      phoneticAndProperNoun: false,
     },
   },
 };
@@ -350,7 +651,8 @@ export const INITIAL_EMPTY_STATE = {
   stationCount: 6,
   scoringRule: '2or3',
   customScoringRule: '',
-  questionTypes: ['單選題', '配合題'],
+  questionTypes: ['單選題', '配合題／連連看'],
+  questionMixStrategy: 'balanced',
   overallContext: '',
   studentNeeds: '',
   cognitive: { remember: 10, understand: 25, apply: 30, analyze: 25, evaluate: 10 },
@@ -368,5 +670,9 @@ export const INITIAL_EMPTY_STATE = {
     antiChartLeak: true,
     includeNumericChart: true,
     includeWhatIf: true,
+    matchingExampleAndPool: true,
+    balancedOptionKeys: true,
+    negativeDoubleUnderline: true,
+    phoneticAndProperNoun: false,
   },
 };

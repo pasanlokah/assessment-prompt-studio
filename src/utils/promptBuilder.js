@@ -1,4 +1,10 @@
-import { CONTEXT_IDEAS, DESIGN_MODES } from '../data/promptTemplates';
+import {
+  CONTEXT_IDEAS,
+  DESIGN_MODES,
+  QUESTION_MIX_STRATEGIES,
+  QUESTION_TYPES,
+  normalizeQuestionTypes,
+} from '../data/promptTemplates.js';
 
 export function computeFeasibleAllocation(totalScore, scoringRule) {
   const total = Number(totalScore);
@@ -78,7 +84,7 @@ export function validateState(state) {
   if (state.scoringRule === 'custom' && !state.customScoringRule.trim()) {
     errors.push('選擇「自訂配分規則」時，請填寫具體配分方式。');
   }
-  if (state.questionTypes.length === 0) {
+  if (normalizeQuestionTypes(state.questionTypes).length === 0) {
     errors.push('「題型」至少須勾選一項。');
   }
 
@@ -111,21 +117,34 @@ export function buildGenerationPrompt(state) {
   else if (state.scoringRule === '3only') scoringRuleLine = '每個計分小題固定配3分。';
   else scoringRuleLine = `依自訂規則計分：${state.customScoringRule.trim() || '依題型難度明確配分'}。`;
 
-  const hasTrueFalse = state.questionTypes.includes('是非題');
-  const hasMultiCheck = state.questionTypes.includes('勾選題');
-  const hasMatching = state.questionTypes.includes('配合題');
-  const hasOpenEnded = state.questionTypes.includes('簡答題') || state.questionTypes.includes('實作題');
+  const selectedTypeNames = normalizeQuestionTypes(state.questionTypes);
+  const selectedTypeObjs = QUESTION_TYPES.filter((qt) => selectedTypeNames.includes(qt.name));
+  const mixObj =
+    QUESTION_MIX_STRATEGIES.find((s) => s.id === (state.questionMixStrategy || 'balanced')) ||
+    QUESTION_MIX_STRATEGIES[0];
+
+  const openEndedSet = new Set([
+    '簡答／思辨解釋題',
+    '實作／任務設計題',
+    '計算與列式說明題',
+    '繪圖／作圖標示題',
+  ]);
+  const hasConstructed = selectedTypeNames.some((qt) => openEndedSet.has(qt));
+  const hasMatchingOrCloze =
+    selectedTypeNames.includes('配合題／連連看') ||
+    selectedTypeNames.includes('選詞填充／克漏字') ||
+    selectedTypeNames.includes('填圖／圖表填空題');
 
   // 統計生效規則數量供摘要條顯示
-  let ruleCount = 45;
-  if (hasTrueFalse) ruleCount += 1;
-  if (hasMultiCheck) ruleCount += 1;
-  if (hasMatching) ruleCount += 1;
-  if (hasOpenEnded) ruleCount += 1;
+  let ruleCount = 46 + selectedTypeObjs.length;
   if (state.enhancers.noExtremeDistractors) ruleCount += 1;
   if (state.enhancers.antiChartLeak) ruleCount += 1;
   if (state.enhancers.includeNumericChart) ruleCount += 1;
   if (state.enhancers.includeWhatIf) ruleCount += 1;
+  if (state.enhancers.matchingExampleAndPool) ruleCount += 1;
+  if (state.enhancers.balancedOptionKeys) ruleCount += 1;
+  if (state.enhancers.negativeDoubleUnderline) ruleCount += 1;
+  if (state.enhancers.phoneticAndProperNoun) ruleCount += 1;
 
   const lines = [];
   lines.push(
@@ -147,7 +166,7 @@ export function buildGenerationPrompt(state) {
   lines.push(`${idx++}. 教材版本與範圍：${state.publisher.trim()}；${state.scope.trim()}。`);
   lines.push(`${idx++}. 學生已學內容：${state.taughtContent.trim() || '以上傳教材為準'}。`);
   lines.push(`${idx++}. 作答時間：${state.durationMinutes}分鐘；總分：${state.totalScore}分。`);
-  lines.push(`${idx++}. 題型：${state.questionTypes.join('、')}。不加入未選取的題型。`);
+  lines.push(`${idx++}. 題型：${selectedTypeNames.join('、')}。不加入未選取的題型；${mixObj.promptRule}`);
   lines.push(`${idx++}. 配分規則：${scoringRuleLine}`);
   lines.push(
     `${idx++}. 題組數：${state.stationCount}站／題組。設計模式：${modeObj ? modeObj.name : '情境整合'}；${
@@ -212,13 +231,13 @@ export function buildGenerationPrompt(state) {
   lines.push(
     '3. 【認知層次防灌水紅線】依實際解題需求分類，每題只以一個主要層次計入統計；不得只因題幹出現「分析」「判斷」「根據短文」就列為高層次。凡答案可直接由短文或表格字面擷取找到者，一律歸為「記憶」或「理解」；須結合兩項以上線索推理、數值轉換或改變條件推演結果者，才列為「應用」或「分析」；唯有面對兩難情境並依據準則提出權衡判斷或理由者，才列為「評鑑」。'
   );
-  if (hasOpenEnded) {
+  if (hasConstructed) {
     lines.push(
-      '4. 本卷包含非客觀題（簡答／實作），須在解析表明確列出「可觀察的作答證據、評分規準、參考表現與部分給分方式」；若用單選題測評鑑，不得將「選出最佳方案」宣稱為實際創作能力。'
+      '4. 本卷包含非選擇／建構反應題（如簡答思辨、計算說理、作圖或任務實作），須在解析表明確列出「可觀察的作答證據、評分規準、步驟／要點部分給分方式與可接受替代答案」；若仍以單選題測評鑑，不得將「選出最佳方案」直接宣稱為實際創作能力。'
     );
   } else {
     lines.push(
-      '4. 單選題可評量分析、比較及依準則評鑑；不得把「選出最佳方案」直接宣稱為創造能力。本卷採客觀題，不以選擇題宣稱已評量實際創作或完整實作能力。'
+      '4. 單選與複選題可評量分析、比較及依準則評鑑；不得把「選出最佳方案」直接宣稱為創造能力。本卷採客觀／結構化填答題型，不宣稱已評量實際口語創作或長篇寫作能力。'
     );
   }
   lines.push(
@@ -226,7 +245,7 @@ export function buildGenerationPrompt(state) {
       alloc && alloc.valid ? `可行配分參考：${alloc.message}。這是配分範例，實際題量仍須符合時間與學習目標。` : ''
     }`
   );
-  lines.push('6. 高配分須對應較多資料整合、推論或判斷需求，不因文字較長就提高分數。配合題每個配對項目都須明確計分。');
+  lines.push('6. 高配分須對應較多資料整合、推論或計算步驟需求，不因文字較長就提高分數。配合題、填圖與多格填充的每個計分項目都須明確配分。');
   lines.push('7. 難度與認知層次分開規劃。暫以易30%、中50%、難20%預估，實際難度須於施測後確認。');
   lines.push(`8. 估算閱讀、讀圖與作答時間，須符合${state.durationMinutes}分鐘。若無法完成，先精簡無關文字與重複測量，並調整可行題數；不可縮小指定字級。`);
   lines.push('9. 先列出「各站名稱／學習目標／題型／題數／配分／主要認知層次／預估作答時間」。');
@@ -268,14 +287,23 @@ export function buildGenerationPrompt(state) {
 
   // 七、試題與選項品質
   lines.push('七、試題與選項品質');
-  if (hasTrueFalse) {
-    lines.push('• 【是非題規範】每題限 35 字以內且僅包含單一判斷核心；禁止「前半句對、後半句錯」的複合敘述，避免雙重否定與模稜兩可之詞。');
+  selectedTypeObjs.forEach((qt) => {
+    lines.push(`• ${qt.promptRule}`);
+  });
+  if (state.enhancers.matchingExampleAndPool && hasMatchingOrCloze) {
+    lines.push(
+      '• 【例題示範防呆規範（校內檢核核心）】配合題、連連看與選詞填充／填圖題組前，須先附 1 題標註「（例題，不計分）」之示範作答，讓學生清楚填代號／連線／填詞方式。'
+    );
   }
-  if (hasMultiCheck) {
-    lines.push('• 【勾選題規範】每題至少包含兩個正確選項，題幹明確標示計分與錯選／漏選處理方式，選項彼此獨立不互斥。');
+  if (state.enhancers.balancedOptionKeys) {
+    lines.push(
+      '• 【正解機率平均分配】全卷單選題正確選項代碼（如 (1)~(4) 或 A~D）與是非題（○／✕）次數應盡量平均分配，同一大題內嚴禁連續 3 題以上出現相同正解代碼。'
+    );
   }
-  if (hasMatching) {
-    lines.push('• 【配合題規範】明示選項是否可重複使用，建議設多餘干擾項；且所有選項必須屬於「同一時代或同一類別」（不可用時代差距過大的選項充數）。');
+  if (state.enhancers.negativeDoubleUnderline) {
+    lines.push(
+      '• 【否定詞雙底線提醒】凡題幹出現「不正確、錯誤、不是、沒有、不包含、最不合適」等否定詞，必須標註「雙底線」（於 Word 格式直接設定雙底線；純文字稿請明顯標示並提醒教師套用雙底線）。'
+    );
   }
   lines.push('1. 每題對應明確目標。單選題只有一個最適切答案；使用「最佳」「最合適」須提供判斷準則。');
   lines.push('2. 選項語法、類型與長度盡量一致，不讓正解因特別完整、特別長而被猜出。');
@@ -308,6 +336,11 @@ export function buildGenerationPrompt(state) {
   lines.push('7. 若可製作Word，完成可編輯版本；若無此功能，交付可貼入Word的完整內容，不提供不存在的下載連結。');
   lines.push('8. 所有學生試卷均須設定頁尾：非最後一頁中央顯示「尚有試題，請翻頁作答」；每一頁右側顯示「第X頁/共有Y頁」。最後一頁保留頁碼與總頁數，移除翻頁提示。');
   lines.push('9. 頁尾須置於真正頁尾區（Word 使用 PAGE 與 NUMPAGES 自動欄位）；若純文字呈現無法確認實體換頁，明確標註為待排版草稿，不虛填頁數。');
+  if (state.enhancers.phoneticAndProperNoun) {
+    lines.push(
+      '10. 【低中年級／無障礙注音與私名號規格】全卷內文、情境與選項須採「國字＋標準注音」格式呈現（製作 Word 檔建議選用可正確顯示注音之標準字型如字嗨注音標楷並逐字檢查破音字讀音），且文本或對話中之人物姓名必須加上「私名號」。'
+    );
+  }
   lines.push('');
 
   // 九、完整交付成果
@@ -324,8 +357,8 @@ export function buildGenerationPrompt(state) {
   lines.push('十、交付前自行審題並修正');
   lines.push('1. 每題符合教材範圍與目標，情境及圖表為作答所需且未洩漏結論。');
   lines.push('2. 檢查所有干擾選項是否過於極端或荒謬，發現即重寫為合理迷思。');
-  lines.push('3. 題號、學生卷、答案表與細目表完全一致；總分恰為' + state.totalScore + '分；認知層次依實際思考需求誠實標記。');
-  lines.push('4. 檢查是否誤植錯字、表格文字是否過長被截斷、單選題是否均為「題號（　　）題幹」、頁尾規格是否齊備。');
+  lines.push('3. 題號、學生卷、答案表與細目表完全一致；總分恰為' + state.totalScore + '分；已選題型（' + selectedTypeNames.join('、') + '）皆實質命題且未超出一題型獨大比例；認知層次依實際思考需求誠實標記。');
+  lines.push('4. 檢查是否誤植錯字、表格文字是否過長被截斷、單選題是否均為「題號（　　）題幹」、正解選項代碼是否平均分配、否定詞是否加雙底線、配合／填充是否附例題、頁尾規格是否齊備。');
   lines.push('最後附簡短「審題修正摘要」及「待教師確認事項」。不得宣稱AI已保證信度與效度。');
 
   return { prompt: lines.join('\n'), ruleCount };
@@ -334,10 +367,45 @@ export function buildGenerationPrompt(state) {
 export function buildReviewPrompt(state) {
   const gradeText = state.grade.trim() || '指定年級';
   const subjectText = state.subject.trim() || '指定領域';
+  const selectedTypeNames = normalizeQuestionTypes(state.questionTypes);
+
+  const typeSpecificChecks = [];
+  if (selectedTypeNames.includes('是非題')) {
+    typeSpecificChecks.push('   - 是非題：檢查是否超過 35 字或「前半對、後半錯」複合句，且 ○／✕ 正解分布是否均衡。');
+  }
+  if (selectedTypeNames.includes('配合題／連連看') || selectedTypeNames.includes('選詞填充／克漏字')) {
+    typeSpecificChecks.push('   - 配合／選詞題：檢查選項是否屬同類別並設多餘項，且是否已附上 1 題「（例題，不計分）」作答示範。');
+  }
+  if (selectedTypeNames.includes('排序／時序重組題') || selectedTypeNames.includes('填圖／圖表填空題')) {
+    typeSpecificChecks.push('   - 排序／填圖題：檢查排序與填圖線索是否唯一明確、圖表未自行洩漏結論字眼。');
+  }
+  if (selectedTypeNames.includes('複選／多選題') || selectedTypeNames.includes('勾選題')) {
+    typeSpecificChecks.push('   - 複選／勾選題：檢查是否明寫計分與漏選／錯選扣分規則，且各選項獨立無語意矛盾。');
+  }
+  if (
+    selectedTypeNames.includes('簡答／思辨解釋題') ||
+    selectedTypeNames.includes('計算與列式說明題') ||
+    selectedTypeNames.includes('繪圖／作圖標示題') ||
+    selectedTypeNames.includes('實作／任務設計題')
+  ) {
+    typeSpecificChecks.push('   - 非選／計算／作圖／實作題：檢查是否附清晰評分規準與部分給分條件，兩難情境雙方立場皆須合理。');
+  }
+  if (typeSpecificChecks.length === 0) {
+    typeSpecificChecks.push('   - 各題題幹不可冗長或含雙重否定，若有請精簡為清晰句型。');
+  }
+  if (state.enhancers?.balancedOptionKeys) {
+    typeSpecificChecks.push('   - 正解機率分布：檢查單選題與是非題正解代碼是否大致平均，若連 3 題以上同答案請微調選項順序。');
+  }
+  if (state.enhancers?.negativeDoubleUnderline) {
+    typeSpecificChecks.push('   - 否定詞檢核：檢查題幹中的「不正確、錯誤、沒有、不包含」等否定字眼是否已標註雙底線提醒。');
+  }
+  if (state.enhancers?.phoneticAndProperNoun) {
+    typeSpecificChecks.push('   - 注音與私名號：逐字檢查多音字／破音字注音是否正確，以及所有人物姓名是否皆加上私名號。');
+  }
 
   return [
     `請暫時跳脫出題者身分，專職擔任「台灣國中教育會考級的${gradeText}${subjectText}專業審題委員」。`,
-    '我將貼上剛剛 AI 生成的試卷初稿（或我自行編輯後的版本），請你忽略原本的認知層次百分比目標限制，針對整份試卷進行嚴格把關，找出「表面看起來很完整，但實際施測時會失真或送分」的問題，並直接給出修訂版本。',
+    '我將貼上剛剛 AI 生成的試卷初稿（或我自行編輯後的版本），請你忽略原本的認知層次百分比目標限制，針對整份試卷進行嚴格把關，找出「表面看起來很完整，但實際施測時會失真、送分或違反校內檢核規則」的問題，並直接給出修訂版本。',
     '',
     '請逐題檢查以下 6 項重點：',
     '1. 【抓出極端與送分干擾項（最高優先）】',
@@ -350,10 +418,8 @@ export function buildReviewPrompt(state) {
     '3. 【認知層次『防灌水』誠實校對】',
     '   重新檢視每一題實際解題歷程：凡答案可以直接在短文或表格字面上找到者，一律誠實降回「記憶」或「理解」；僅對需要跨線索推理、數值換算或條件改變推演者保留「應用／分析」；「評鑑」只留給具備兩難權衡與準則理由的題目。列出需要校正標籤的題號（不強求湊成 0% 誤差）。',
     '',
-    '4. 【是非題與開放簡答題體檢】',
-    hasTrueFalseOrDefault(state)
-      ? '   - 檢查是非題是否有超過 35 字或「前半對、後半錯」的複合句，若有請拆解或改寫為單一判斷點。\n   - 檢查開放簡答／兩難情境題：雙方立場是否皆具備真實合理性（避免把其中一方寫成明顯反派）。'
-      : '   - 檢查各題題幹是否冗長或含雙重否定，若有請精簡為清晰句型。\n   - 若含開放簡答／兩難情境題，檢查雙方立場是否皆具備真實合理性（避免把其中一方寫成明顯反派）。',
+    `4. 【多元題型專項體檢（已選題型：${selectedTypeNames.join('、')}）】`,
+    ...typeSpecificChecks,
     '',
     '5. 【排版與細節除錯】',
     `   逐字核對：角色姓名是否前後一致（無誤植錯字）、表格欄位文字是否過長或有斷字漏字、單選題是否均為「題號（　　）題幹」、總分是否精確等於 ${state.totalScore} 分、頁尾翻頁提示是否正確。`,
@@ -363,8 +429,4 @@ export function buildReviewPrompt(state) {
     '',
     '（請在下方貼上第一輪生成的試卷內容後送出）',
   ].join('\n');
-}
-
-function hasTrueFalseOrDefault(state) {
-  return state.questionTypes.includes('是非題');
 }

@@ -3,7 +3,7 @@ import Header from './components/Header';
 import HomeGuideView from './components/HomeGuideView';
 import WorkspaceView from './components/WorkspaceView';
 import Footer from './components/Footer';
-import { EXAMPLE_PRESETS, INITIAL_EMPTY_STATE } from './data/promptTemplates';
+import { EXAMPLE_PRESETS, INITIAL_EMPTY_STATE, normalizeQuestionTypes } from './data/promptTemplates';
 
 const STORAGE_STATE_KEY = 'idea_bank_studio_state_v2';
 const STORAGE_THEME_KEY = 'idea_bank_studio_theme_v1';
@@ -34,7 +34,12 @@ export default function App() {
       const raw = localStorage.getItem(STORAGE_STATE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        return { ...INITIAL_EMPTY_STATE, ...parsed };
+        return {
+          ...INITIAL_EMPTY_STATE,
+          ...parsed,
+          questionTypes: normalizeQuestionTypes(parsed.questionTypes ?? INITIAL_EMPTY_STATE.questionTypes),
+          enhancers: { ...INITIAL_EMPTY_STATE.enhancers, ...(parsed.enhancers || {}) },
+        };
       }
     } catch {
       // ignore storage errors

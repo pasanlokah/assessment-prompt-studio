@@ -715,6 +715,121 @@ textarea {
   font-weight: 600;
 }
 
+.qt-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bundle-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  margin: 4px 0 6px 0;
+}
+
+.bundle-label {
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.bundle-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bundle-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.bundle-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.bundle-pill.active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+}
+
+.qt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.qt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--bg-elevated);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.qt-card:hover {
+  border-color: var(--accent);
+}
+
+.qt-card.checked {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.qt-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.qt-card-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.qt-card.checked .qt-card-name {
+  color: var(--accent);
+}
+
+.qt-card.checked .mini-tag {
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--accent-soft-border);
+}
+
+.qt-card-desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
 .enhancer-list {
   display: flex;
   flex-direction: column;
@@ -878,6 +993,7 @@ textarea {
 @media (max-width: 640px) {
   .modes-grid,
   .ideas-grid,
+  .qt-grid,
   .steps-3-grid,
   .theory-grid,
   .form-grid-2,

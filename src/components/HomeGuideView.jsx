@@ -86,8 +86,7 @@ export default function HomeGuideView({ onStartWorkspace, onLoadPresetAndGo }) {
               <Layers size={24} style={{ color: 'var(--accent)' }} />
               <h3>Step 2｜填寫規格與防呆檢查</h3>
               <p>
-                輸入教材範圍、作答時間、總分與題型，系統即時試算可行的 2 分／3
-                分題數配置，並提供「圖表防照抄」與「迷思誘答」開關，確保認知層次不灌水。
+                輸入教材範圍、作答時間、總分與 12 種跨科多元題型（亦可一鍵套用國英數自社領域組合包），系統即時試算配分配置，並開啟「防單選獨大」「例題示範」與「迷思誘答」規則。
               </p>
             </div>
             <div className="info-card">
